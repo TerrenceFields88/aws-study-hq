@@ -1,5 +1,5 @@
 /* AWS Study HQ service worker — offline app shell */
-const CACHE = "awshq-v1";
+const CACHE = "awshq-v2";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./data.js",
                 "./manifest.json", "./icon.svg"];
 

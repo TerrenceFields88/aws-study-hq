@@ -2,6 +2,19 @@
 (function () {
   "use strict";
   var DATA = window.AWSHQ_DATA;
+  /* Spoken section overviews (5–10 min each), keyed by cert code then day number.
+     Days not listed here simply don't show a player yet. */
+  var AUDIO_OVERVIEWS = {
+    "CLF-C02": { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 }
+  };
+  function audioOverviewHtml(code, n) {
+    var byCert = AUDIO_OVERVIEWS[code];
+    if (!byCert || !byCert[n]) return "";
+    var src = "audio/" + code.toLowerCase() + "/day-" + n + ".mp3";
+    return '<div class="section audio-overview"><h3>🎧 Section overview <span class="tag">Listen · 5–10 min</span></h3>' +
+      '<p class="sub" style="margin:4px 0 8px">A spoken summary of this whole section — the concepts, the quick-check facts and the exam traps, in plain English.</p>' +
+      '<audio controls preload="metadata" src="' + src + '" style="width:100%"></audio></div>';
+  }
   var LS_KEY = "awshq.progress.v1";
   var app = document.getElementById("app");
 
@@ -239,7 +252,7 @@
       " OF " + c.days.length + "</div>" +
       "<h1>" + esc(d.title) + "</h1>" +
       '<p class="sub">Session: Mon–Fri · 9:30–11:00 PM ET · Recall → Watch + Listen → Build → Questions → Close</p>' +
-      secs + qc +
+      secs + qc + audioOverviewHtml(code, d.n) +
       '<div class="btnrow">' +
       '<button class="btn" id="doneBtn">' + (done ? "✓ Completed — tap to undo" : "Mark Day " + d.n + " complete") + "</button>" +
       '<a class="btn ghost" href="#/cert/' + code + '/cards">Review flashcards</a></div>' +
@@ -300,7 +313,11 @@
       '<div class="btnrow">' +
       '<button class="btn" id="knowBtn" style="background:var(--good)">' + (known ? "✓ Known — tap to undo" : "✓ I know this") + "</button>" +
       '<button class="btn ghost" id="learnBtn">Still learning</button></div>' +
-      '<div class="btnrow"><a class="btn ghost small" href="#/cert/' + code + '/cards/learning" id="learnOnly">Drill only "still learning" cards</a></div>';
+      '<div class="btnrow"><a class="btn ghost small" href="#/cert/' + code + '/cards/learning" id="learnOnly">Drill only "still learning" cards</a></div>' +
+      (function () {
+        var m = /Day\s*(\d+)/.exec(card.tag || "");
+        return m ? audioOverviewHtml(code, Number(m[1])) : "";
+      })();
     function rerender() { viewCards(code, !!onlyLearning); }
     document.getElementById("fcard").addEventListener("click", function () {
       deck.flipped = !deck.flipped; rerender();
